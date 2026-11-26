@@ -1,0 +1,9 @@
+name = "todo-spec"
+defaultTargets = ["TodoSpec", "vectors"]
+
+[[lean_lib]]
+name = "TodoSpec"
+
+[[lean_exe]]
+name = "vectors"
+root = "Vectors"

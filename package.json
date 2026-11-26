@@ -1,0 +1,20 @@
+{
+  "name": "lean-formal-methods",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run",
+    "spec:lean": "cd spec/lean && lake build",
+    "spec:vectors": "cd spec/lean && lake exe vectors > ../../tests/cases.json",
+    "spec:quint": "quint verify spec/quint/TodoSync.qnt --backend=tlc --step=stepWithKey --invariant='noDuplicate and noPhantom'",
+    "spec:quint:counterexample": "quint verify spec/quint/TodoSync.qnt --backend=tlc --invariant=noDuplicate"
+  },
+  "devDependencies": {
+    "@informalsystems/quint": "^0.34.0",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6",
+    "vitest": "^3.2.7"
+  }
+}

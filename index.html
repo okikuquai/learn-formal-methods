@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lean + Quint で作る TODO</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Lean + Quint で作る TODO</h1>
+      <p>仕様の文章 → <b>Lean</b> で仕様の穴を見つける → <b>Quint</b> で設計の穴を見つける → 仕様からテストを生成する、の流れを触って確かめるサンプル</p>
+    </header>
+
+    <main>
+      <section class="panel" id="todo-panel">
+        <h2><span class="tag lean">仕様 (Lean)</span> TODO の画面</h2>
+        <p class="note">ここの振る舞いは <code>spec/lean</code> の仕様どおり。操作すると、右のログにどの仕様の項目に当たるかが出ます。</p>
+        <div class="count">未完了 <span id="count">0</span> 件</div>
+        <form id="add-form">
+          <input id="title" placeholder="タイトルを入力" autocomplete="off" />
+          <button>追加</button>
+        </form>
+        <ul id="todos"></ul>
+        <button id="undo" disabled>削除を元に戻す</button>
+      </section>
+
+      <section class="panel" id="log-panel">
+        <h2>操作と仕様の対応</h2>
+        <ol id="log"></ol>
+      </section>
+
+      <section class="panel" id="findings-panel">
+        <h2><span class="tag lean">Lean が見つけた</span> 仕様書の問題</h2>
+        <dl>
+          <dt><span class="kind fix">矛盾</span> SPEC-008 と SPEC-009</dt>
+          <dd>件数を「未完了の数」にすると、完了済みがあるとき「表示している数」と一致しない。どんな実装でも両方は満たせない（<code>count_contradiction</code>）。この画面は仮に SPEC-008 を採用。</dd>
+          <dt><span class="kind decide">曖昧さ</span> SPEC-006 の「直後」</dt>
+          <dd>削除 → 追加 → 元に戻す、で結果が変わる（<code>undoAfter_ambiguous</code>）。この画面は仮に「次の操作まで」。試してみてください。</dd>
+          <dt><span class="kind decide">欠け</span> 編集で空のタイトルにしたとき</dt>
+          <dd>どの文にも書かれていない（<code>editToEmpty_gap</code>）。この画面は仮に「受け付けない」。</dd>
+        </dl>
+        <p class="note">仮に決めた箇所に当たるテストケースは、仕様が決まるまで自動で skip されます。</p>
+      </section>
+
+      <section class="panel wide" id="sync-panel">
+        <h2><span class="tag quint">設計 (Quint)</span> サーバーとの同期</h2>
+        <p class="note">
+          Lean では「追加」は一瞬で終わる操作でした。実際は通信があり、<b>送信中・時間切れで再送・届く・失われる</b>という途中の状態があります。
+          Quint はこの組み合わせを全部調べ、単純な設計だと SPEC-010（二重に作られてはならない）に反する手順を見つけました。
+        </p>
+        <label class="switch"><input type="checkbox" id="use-key" /> 冪等キーを使う（Quint で直した設計）</label>
+        <div class="sync-grid">
+          <div>
+            <h3>端末</h3>
+            <form id="sync-form"><input id="sync-title" placeholder="タイトル" autocomplete="off" /><button>追加して送信</button></form>
+            <ul id="sync-added"></ul>
+          </div>
+          <div>
+            <h3>ネットワーク（通信中のリクエスト）</h3>
+            <ul id="inflight"></ul>
+          </div>
+          <div>
+            <h3>サーバー</h3>
+            <ul id="server"></ul>
+            <p id="dup" class="dup" hidden>⚠ 同じ追加が二重に保存された（SPEC-010 違反）</p>
+          </div>
+        </div>
+        <p class="note">Quint の反例を再現する手順：1 件追加 →「時間切れ・再送」→ 2 つのリクエストを両方「届く」。冪等キーを ON にすると二重になりません。</p>
+        <button id="sync-reset">リセット</button>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
